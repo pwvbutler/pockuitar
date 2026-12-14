@@ -1,2 +1,3 @@
 # pockuitar
-Guitars are relatively big, this is less big.
+
+A guitar that probably fits in your pocket. 
