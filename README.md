@@ -1,3 +1,8 @@
 # pockuitar
 
-A guitar that probably fits in your pocket. 
+A numpad sized guitar synth that probably fits in your pocket. Based on a Raspberry Pi Pico, DAC, and mechanical keyboard switches.
+
+<p align="center">
+  <img src="docs/schematic.jpg" alt="Pockuitar PCB schematic" width="360">
+</p>
+
