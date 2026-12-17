@@ -1,0 +1,40 @@
+; Sends 16 bit stereo frames to an I2S DAC. Each 32 bit word holds one frame,
+; a channel in each half, sent from the top bit down.
+;
+; The two side set pins are the bit clock and then the word clock, so they must
+; be neighbouring GPIOs. Each bit takes two cycles, which makes the state machine
+; clock 64 times the sample rate. Both clocks change one bit ahead of the data,
+; as I2S requires.
+
+.program i2s_out
+.side_set 2
+                                ; word clock, bit clock
+first_half:
+    out pins, 1         side 0b10
+    jmp x-- first_half  side 0b11
+    out pins, 1         side 0b00
+    set x, 14           side 0b01
+second_half:
+    out pins, 1         side 0b00
+    jmp x-- second_half side 0b01
+    out pins, 1         side 0b10
+public start:
+    set x, 14           side 0b11
+
+% c-sdk {
+static inline void i2s_out_program_init(PIO pio, uint sm, uint offset, uint data_pin, uint clock_base) {
+    pio_sm_config config = i2s_out_program_get_default_config(offset);
+    sm_config_set_out_pins(&config, data_pin, 1);
+    sm_config_set_sideset_pins(&config, clock_base);
+    sm_config_set_out_shift(&config, false, true, 32);
+    sm_config_set_fifo_join(&config, PIO_FIFO_JOIN_TX);
+
+    pio_gpio_init(pio, data_pin);
+    pio_gpio_init(pio, clock_base);
+    pio_gpio_init(pio, clock_base + 1);
+    pio_sm_set_consecutive_pindirs(pio, sm, data_pin, 1, true);
+    pio_sm_set_consecutive_pindirs(pio, sm, clock_base, 2, true);
+
+    pio_sm_init(pio, sm, offset + i2s_out_offset_start, &config);
+}
+%}
